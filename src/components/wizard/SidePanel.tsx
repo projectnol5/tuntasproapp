@@ -147,6 +147,19 @@ export function SidePanel({ report, steps, currentStep, incompleteItems, onJump 
           <h3 className="text-sm font-semibold">Total Foto</h3>
         </div>
         <div className="grid grid-cols-3 gap-2 text-center">
+          {report.activityType === 'meeting' && (
+            <>
+              <PhotoCount label="Meeting" count={report.meetingPhotos?.length ?? 0} />
+              <PhotoCount label="Absensi" count={report.attendancePhotos?.length ?? 0} />
+            </>
+          )}
+          {report.activityType === 'repair' && (
+            <>
+              <PhotoCount label="Sebelum" count={report.repairPhotos?.before?.length ?? 0} />
+              <PhotoCount label="Sedang" count={report.repairPhotos?.during?.length ?? 0} />
+              <PhotoCount label="Sesudah" count={report.repairPhotos?.after?.length ?? 0} />
+            </>
+          )}
           <PhotoCount label="Toko" count={countStorePhotos(report)} />
           <PhotoCount label="Barang" count={report.goodsPhotos.length} />
           <PhotoCount label="Struk" count={report.receipt.photos.length} />

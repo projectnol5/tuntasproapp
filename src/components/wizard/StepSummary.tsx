@@ -24,6 +24,7 @@ import {
   formatDateTime,
 } from '../../lib/format';
 import type { ReportData } from '../../lib/types';
+import { collectReportPhotos } from '../../lib/photos';
 import { cn } from '../../lib/utils';
 import { ReportCard } from '../receipt/ReportCard';
 
@@ -104,12 +105,7 @@ export function StepSummary({ incompleteItems, onJump }: StepSummaryProps) {
     }
   };
 
-  const photoCount = (report.activityType === 'iuran' ? 0 : report.stores.reduce(
-    (sum, s) => sum + (s.picPhoto ? 1 : 0) + (s.storefrontPhoto ? 1 : 0),
-    0,
-  )) + report.goodsPhotos.length + report.receipt.photos.length
-    + (report.activityType === 'iuran' ? 0 : report.handover.picPhoto ? 1 : 0)
-    + (report.handover.moneyPhoto ? 1 : 0);
+  const photoCount = collectReportPhotos(report).length;
 
   return (
     <div className="space-y-6">
@@ -373,14 +369,8 @@ function PreviewOverlay({
   const diff = report.receipt.receiptTotal - itemTotal;
   const isMatch = diff === 0;
 
-  const storePhotoCount = report.activityType === 'iuran' ? 0 : report.stores.reduce(
-    (sum, s) => sum + (s.picPhoto ? 1 : 0) + (s.storefrontPhoto ? 1 : 0),
-    0,
-  );
-  const totalPhotos = storePhotoCount + report.goodsPhotos.length
-    + report.receipt.photos.length
-    + (report.activityType === 'iuran' ? 0 : report.handover.picPhoto ? 1 : 0)
-    + (report.handover.moneyPhoto ? 1 : 0);
+  const previewPhotos = collectReportPhotos(report);
+  const totalPhotos = previewPhotos.length;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center overflow-y-auto p-4">
@@ -477,24 +467,9 @@ function PreviewOverlay({
             <div className="space-y-2">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Foto ({totalPhotos})</p>
               <div className="grid grid-cols-3 gap-2">
-                {report.activityType !== 'iuran' && report.stores.filter(s => s.picPhoto?.dataUrl).map((s, i) => (
-                  <PreviewThumb key={`pic-${i}`} dataUrl={s.picPhoto!.dataUrl} label="PIC" />
+                {previewPhotos.map((photo, i) => (
+                  <PreviewThumb key={`${photo.id}-${i}`} dataUrl={photo.dataUrl} label={photo.label} />
                 ))}
-                {report.activityType !== 'iuran' && report.stores.filter(s => s.storefrontPhoto?.dataUrl).map((s, i) => (
-                  <PreviewThumb key={`store-${i}`} dataUrl={s.storefrontPhoto!.dataUrl} label="Toko" />
-                ))}
-                {report.goodsPhotos.map((p, i) => (
-                  <PreviewThumb key={`goods-${i}`} dataUrl={p.dataUrl} label={p.label} />
-                ))}
-                {report.receipt.photos.map((p, i) => (
-                  <PreviewThumb key={`receipt-${i}`} dataUrl={p.dataUrl} label="Struk" />
-                ))}
-                {report.activityType !== 'iuran' && report.handover.picPhoto?.dataUrl && (
-                  <PreviewThumb dataUrl={report.handover.picPhoto.dataUrl} label="PIC Penyerah" />
-                )}
-                {report.handover.moneyPhoto?.dataUrl && (
-                  <PreviewThumb dataUrl={report.handover.moneyPhoto.dataUrl} label="Serah Terima" />
-                )}
               </div>
               {totalPhotos > 6 && (
                 <p className="text-xs text-muted-foreground text-center">

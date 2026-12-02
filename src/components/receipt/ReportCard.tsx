@@ -11,6 +11,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import type { ReportData, PhotoData } from '../../lib/types';
+import { collectReportPhotos } from '../../lib/photos';
 import {
   formatIDR,
   formatDate,
@@ -43,7 +44,7 @@ export function ReportCard({ report, onDelete }: ReportCardProps) {
   const isIuran = report.activityType === 'iuran';
   const activityLabel = ACTIVITY_LABELS[report.activityType || ''] || '-';
 
-  const allPhotos = collectAllPhotos(report);
+  const allPhotos = collectReportPhotos(report);
 
   const handleDownloadPDF = async () => {
     setDownloading('pdf');
@@ -307,25 +308,3 @@ function PhotoWithCaption({
   );
 }
 
-function collectAllPhotos(report: ReportData): PhotoData[] {
-  const photos: PhotoData[] = [];
-  if (report.activityType !== 'iuran') {
-    for (const store of report.stores) {
-      if (store.picPhoto?.dataUrl) photos.push({ ...store.picPhoto, label: 'PIC' });
-      if (store.storefrontPhoto?.dataUrl) photos.push({ ...store.storefrontPhoto, label: 'Toko' });
-    }
-  }
-  for (const photo of report.goodsPhotos) {
-    if (photo.dataUrl) photos.push(photo);
-  }
-  for (const photo of report.receipt.photos) {
-    if (photo.dataUrl) photos.push(photo);
-  }
-  if (report.activityType !== 'iuran' && report.handover.picPhoto?.dataUrl) {
-    photos.push({ ...report.handover.picPhoto, label: 'PIC Penyerah' });
-  }
-  if (report.handover.moneyPhoto?.dataUrl) {
-    photos.push({ ...report.handover.moneyPhoto, label: 'Serah Terima Uang' });
-  }
-  return photos;
-}

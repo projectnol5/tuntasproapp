@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import type { ReportData } from './types';
+import { collectReportPhotos } from './photos';
 import { formatIDR, formatDate, formatTime, formatCoords, generateReportCode, formatDateForFilename } from './format';
 
 const ACTIVITY_LABELS: Record<string, string> = {
@@ -161,25 +162,8 @@ export async function exportExcel(report: ReportData): Promise<void> {
   };
 
   let rowIdx = 2;
-  for (const store of report.stores) {
-    if (store.picPhoto) {
-      addPhotoRow(photoSheet, rowIdx++, 'Foto PIC', store.picPhoto);
-    }
-    if (store.storefrontPhoto) {
-      addPhotoRow(photoSheet, rowIdx++, 'Foto Toko', store.storefrontPhoto);
-    }
-  }
-  for (const photo of report.goodsPhotos) {
-    addPhotoRow(photoSheet, rowIdx++, 'Foto Barang', photo);
-  }
-  for (const photo of report.receipt.photos) {
-    addPhotoRow(photoSheet, rowIdx++, 'Foto Struk', photo);
-  }
-  if (report.activityType !== 'iuran' && report.handover.picPhoto) {
-    addPhotoRow(photoSheet, rowIdx++, 'Foto PIC Penyerah', report.handover.picPhoto);
-  }
-  if (report.handover.moneyPhoto) {
-    addPhotoRow(photoSheet, rowIdx++, 'Foto Serah Terima', report.handover.moneyPhoto);
+  for (const photo of collectReportPhotos(report)) {
+    addPhotoRow(photoSheet, rowIdx++, photo.label, photo);
   }
 
   const buffer = await workbook.xlsx.writeBuffer();

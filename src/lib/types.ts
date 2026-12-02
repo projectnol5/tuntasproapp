@@ -2,6 +2,14 @@ export type ActivityType = 'meeting' | 'iuran' | 'repair';
 
 export type MeetingSubType = 'rutin' | 'koordinasi' | 'evaluasi' | 'tamu' | 'lainnya';
 
+export type RepairPhotoStage = 'before' | 'during' | 'after';
+
+export interface RepairPhotos {
+  before: PhotoData[];
+  during: PhotoData[];
+  after: PhotoData[];
+}
+
 export interface PhotoData {
   id: string;
   /** Compressed base64 JPEG data URL */
@@ -66,6 +74,9 @@ export interface ReportData {
   stores: StoreEntry[];
   items: ItemRow[];
   goodsPhotos: PhotoData[];
+  meetingPhotos: PhotoData[];
+  attendancePhotos: PhotoData[];
+  repairPhotos: RepairPhotos;
   receipt: ReceiptData;
   handover: HandoverData;
   createdBy: ApproverData;

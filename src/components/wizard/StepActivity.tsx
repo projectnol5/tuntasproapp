@@ -5,6 +5,7 @@ import { useReportStore } from '../../store/report';
 import { cn } from '../../lib/utils';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
+import { PhotoUploader } from '../photo/PhotoUploader';
 
 const ACTIVITY_CARDS: {
   type: ActivityType;
@@ -38,6 +39,12 @@ export function StepActivity({ errors }: StepActivityProps) {
     setReportDate,
     setCreatedBy,
     setApprovedBy,
+    addMeetingPhotos,
+    removeMeetingPhoto,
+    addAttendancePhotos,
+    removeAttendancePhoto,
+    addRepairPhotos,
+    removeRepairPhoto,
   } = useReportStore();
 
   return (
@@ -131,6 +138,103 @@ export function StepActivity({ errors }: StepActivityProps) {
               className="min-h-[44px] text-base"
               aria-label="Jenis meeting lainnya"
             />
+          )}
+        </motion.div>
+      )}
+
+      {(report.activityType === 'meeting' || report.activityType === 'repair') && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className="space-y-4"
+        >
+          {report.activityType === 'meeting' && (
+            <>
+              <div className="rounded-2xl border border-border bg-card p-4 shadow-soft space-y-3">
+                <div>
+                  <h3 className="font-semibold text-sm">Foto Saat Meeting</h3>
+                  <p className="text-xs text-muted-foreground mt-1">Lampirkan dokumentasi saat meeting berlangsung</p>
+                </div>
+                <PhotoUploader
+                  photos={report.meetingPhotos ?? []}
+                  label="Saat Meeting"
+                  maxPhotos={4}
+                  multiple
+                  onAdd={addMeetingPhotos}
+                  onRemove={removeMeetingPhoto}
+                  addCardLabel="Tambah foto saat meeting"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-border bg-card p-4 shadow-soft space-y-3">
+                <div>
+                  <h3 className="font-semibold text-sm">Foto Absensi</h3>
+                  <p className="text-xs text-muted-foreground mt-1">Lampirkan foto daftar hadir peserta</p>
+                </div>
+                <PhotoUploader
+                  photos={report.attendancePhotos ?? []}
+                  label="Absensi"
+                  maxPhotos={4}
+                  multiple
+                  onAdd={addAttendancePhotos}
+                  onRemove={removeAttendancePhoto}
+                  addCardLabel="Tambah foto absensi"
+                />
+              </div>
+            </>
+          )}
+
+          {report.activityType === 'repair' && (
+            <>
+              <div className="rounded-2xl border border-border bg-card p-4 shadow-soft space-y-3">
+                <div>
+                  <h3 className="font-semibold text-sm">Foto Sebelum Dikerjakan</h3>
+                  <p className="text-xs text-muted-foreground mt-1">Dokumentasikan kondisi sebelum perbaikan</p>
+                </div>
+                <PhotoUploader
+                  photos={report.repairPhotos?.before ?? []}
+                  label="Sebelum Dikerjakan"
+                  maxPhotos={4}
+                  multiple
+                  onAdd={(photos) => addRepairPhotos('before', photos)}
+                  onRemove={(id) => removeRepairPhoto('before', id)}
+                  addCardLabel="Tambah foto sebelum dikerjakan"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-border bg-card p-4 shadow-soft space-y-3">
+                <div>
+                  <h3 className="font-semibold text-sm">Foto Sedang Dikerjakan</h3>
+                  <p className="text-xs text-muted-foreground mt-1">Dokumentasikan proses perbaikan berlangsung</p>
+                </div>
+                <PhotoUploader
+                  photos={report.repairPhotos?.during ?? []}
+                  label="Sedang Dikerjakan"
+                  maxPhotos={4}
+                  multiple
+                  onAdd={(photos) => addRepairPhotos('during', photos)}
+                  onRemove={(id) => removeRepairPhoto('during', id)}
+                  addCardLabel="Tambah foto sedang dikerjakan"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-border bg-card p-4 shadow-soft space-y-3">
+                <div>
+                  <h3 className="font-semibold text-sm">Foto Setelah Selesai Dikerjakan</h3>
+                  <p className="text-xs text-muted-foreground mt-1">Dokumentasikan hasil akhir perbaikan</p>
+                </div>
+                <PhotoUploader
+                  photos={report.repairPhotos?.after ?? []}
+                  label="Setelah Selesai Dikerjakan"
+                  maxPhotos={4}
+                  multiple
+                  onAdd={(photos) => addRepairPhotos('after', photos)}
+                  onRemove={(id) => removeRepairPhoto('after', id)}
+                  addCardLabel="Tambah foto setelah selesai"
+                />
+              </div>
+            </>
           )}
         </motion.div>
       )}

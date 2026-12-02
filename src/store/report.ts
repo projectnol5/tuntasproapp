@@ -10,6 +10,7 @@ import type {
   ReportData,
   HandoverData,
   ApproverData,
+  RepairPhotoStage,
 } from '../lib/types';
 import { todayISO, generateReportCode } from '../lib/format';
 
@@ -42,6 +43,9 @@ function createEmptyReport(): ReportData {
     stores: [createEmptyStore()],
     items: [createEmptyItem()],
     goodsPhotos: [],
+    meetingPhotos: [],
+    attendancePhotos: [],
+    repairPhotos: { before: [], during: [], after: [] },
     receipt: {
       photos: [],
       receiptNumber: '',
@@ -85,6 +89,12 @@ interface ReportStore {
 
   addGoodsPhotos: (photos: PhotoData[]) => void;
   removeGoodsPhoto: (id: string) => void;
+  addMeetingPhotos: (photos: PhotoData[]) => void;
+  removeMeetingPhoto: (id: string) => void;
+  addAttendancePhotos: (photos: PhotoData[]) => void;
+  removeAttendancePhoto: (id: string) => void;
+  addRepairPhotos: (stage: RepairPhotoStage, photos: PhotoData[]) => void;
+  removeRepairPhoto: (stage: RepairPhotoStage, id: string) => void;
 
   addReceiptPhotos: (photos: PhotoData[]) => void;
   removeReceiptPhoto: (id: string) => void;
@@ -118,6 +128,24 @@ interface ReportStore {
 
 function updateTimestamp(report: ReportData): ReportData {
   return { ...report, updatedAt: new Date().toISOString() };
+}
+
+function normalizeReport(report: Partial<ReportData>): ReportData {
+  const defaults = createEmptyReport();
+  return {
+    ...defaults,
+    ...report,
+    stores: report.stores ?? defaults.stores,
+    items: report.items ?? defaults.items,
+    goodsPhotos: report.goodsPhotos ?? [],
+    meetingPhotos: report.meetingPhotos ?? [],
+    attendancePhotos: report.attendancePhotos ?? [],
+    repairPhotos: { ...defaults.repairPhotos, ...(report.repairPhotos ?? {}) },
+    receipt: { ...defaults.receipt, ...(report.receipt ?? {}) },
+    handover: { ...defaults.handover, ...(report.handover ?? {}) },
+    createdBy: { ...defaults.createdBy, ...(report.createdBy ?? {}) },
+    approvedBy: { ...defaults.approvedBy, ...(report.approvedBy ?? {}) },
+  };
 }
 
 function generateReceiptNumber(receipt: ReportData['receipt']): string {
@@ -231,6 +259,60 @@ export const useReportStore = create<ReportStore>()(
           report: updateTimestamp({
             ...s.report,
             goodsPhotos: s.report.goodsPhotos.filter((p) => p.id !== id),
+          }),
+        })),
+
+      addMeetingPhotos: (photos) =>
+        set((s) => ({
+          report: updateTimestamp({
+            ...s.report,
+            meetingPhotos: [...(s.report.meetingPhotos ?? []), ...photos].slice(0, 4),
+          }),
+        })),
+
+      removeMeetingPhoto: (id) =>
+        set((s) => ({
+          report: updateTimestamp({
+            ...s.report,
+            meetingPhotos: (s.report.meetingPhotos ?? []).filter((p) => p.id !== id),
+          }),
+        })),
+
+      addAttendancePhotos: (photos) =>
+        set((s) => ({
+          report: updateTimestamp({
+            ...s.report,
+            attendancePhotos: [...(s.report.attendancePhotos ?? []), ...photos].slice(0, 4),
+          }),
+        })),
+
+      removeAttendancePhoto: (id) =>
+        set((s) => ({
+          report: updateTimestamp({
+            ...s.report,
+            attendancePhotos: (s.report.attendancePhotos ?? []).filter((p) => p.id !== id),
+          }),
+        })),
+
+      addRepairPhotos: (stage, photos) =>
+        set((s) => ({
+          report: updateTimestamp({
+            ...s.report,
+            repairPhotos: {
+              ...(s.report.repairPhotos ?? { before: [], during: [], after: [] }),
+              [stage]: [...(s.report.repairPhotos?.[stage] ?? []), ...photos].slice(0, 4),
+            },
+          }),
+        })),
+
+      removeRepairPhoto: (stage, id) =>
+        set((s) => ({
+          report: updateTimestamp({
+            ...s.report,
+            repairPhotos: {
+              ...(s.report.repairPhotos ?? { before: [], during: [], after: [] }),
+              [stage]: (s.report.repairPhotos?.[stage] ?? []).filter((p) => p.id !== id),
+            },
           }),
         })),
 
@@ -351,7 +433,7 @@ export const useReportStore = create<ReportStore>()(
             const parsed = JSON.parse(stored);
             if (parsed.state?.report) {
               set({
-                report: parsed.state.report,
+                report: normalizeReport(parsed.state.report),
                 hasDraft: false,
                 startedFromDraft: true,
               });
@@ -404,7 +486,7 @@ export const useReportStore = create<ReportStore>()(
           submitted_at: string;
         }[];
         const reports = rows.map((row) => ({
-          ...row.data,
+          ...normalizeReport(row.data),
           reportCode: row.report_code,
           reportNumber: row.report_number,
           submittedAt: row.submitted_at,

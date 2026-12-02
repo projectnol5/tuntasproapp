@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { ReportData, PhotoData } from './types';
+import { collectReportPhotos } from './photos';
 import {
   formatIDR,
   formatDate,
@@ -328,26 +329,7 @@ export async function exportPDF(report: ReportData): Promise<void> {
   y = addItemsTable(doc, report, y);
   addSignatureBlock(doc, report, y);
 
-  // Collect all report photos, excluding store and handover PIC photos for iuran
-  const allPhotos: PhotoData[] = [];
-  if (report.activityType !== 'iuran') {
-    for (const store of report.stores) {
-      if (store.picPhoto?.dataUrl) allPhotos.push({ ...store.picPhoto, label: 'PIC' });
-      if (store.storefrontPhoto?.dataUrl) allPhotos.push({ ...store.storefrontPhoto, label: 'Toko' });
-    }
-  }
-  for (const photo of report.goodsPhotos) {
-    if (photo.dataUrl) allPhotos.push(photo);
-  }
-  for (const photo of report.receipt.photos) {
-    if (photo.dataUrl) allPhotos.push(photo);
-  }
-  if (report.activityType !== 'iuran' && report.handover.picPhoto?.dataUrl) {
-    allPhotos.push({ ...report.handover.picPhoto, label: 'PIC Penyerah' });
-  }
-  if (report.handover.moneyPhoto?.dataUrl) {
-    allPhotos.push({ ...report.handover.moneyPhoto, label: 'Serah Terima Uang' });
-  }
+  const allPhotos: PhotoData[] = collectReportPhotos(report);
 
   if (allPhotos.length > 0) {
     doc.addPage();
