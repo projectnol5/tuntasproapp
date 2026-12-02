@@ -2,24 +2,30 @@
 
 ## Product intent & audience
 
-- Vite + React application intended for production deployment (specific product/audience not yet specified).
+- Astra Daihatsu corporate application; primary feature so far is a report ("laporan") page.
+- Audience: internal/corporate users (Astra Daihatsu context — automotive dealer group in Indonesia).
 
 ## Brand personality & voice
 
-- Not yet inferred from project context.
+- Corporate, professional tone; Indonesian language used for UI copy and communication.
 
 ## Visual design & UX direction
 
-- Not yet inferred from this turn. Authoritative global design instructions live in `.bolt/prompt` (Tailwind + shadcn/ui + Lucide React + JSX).
+- Splash screen with corporate branding: logo preload, text fallback, startup progress bar, light animations.
+- Splash UX details: skip button appears after 1s; shown once per browser session; safe-area inset support; respects `prefers-reduced-motion`.
+- Global design instructions live in `.bolt/prompt` (Tailwind + shadcn/ui + Lucide React + JSX).
 
 ## Decisions, constraints & rationale
 
-- Stack: Vite with `@vitejs/plugin-react`; config is TypeScript (`vite.config.ts`).
-- Build runtime: WebContainer, Node 18; uses `@rolldown/binding-wasm32-wasi` (experimental WASI warnings are expected, not errors).
-- Known failure mode: `package.json` may list deps that are not actually present in `node_modules`, producing `[UNRESOLVED_IMPORT]` for `vite` and `@vitejs/plugin-react` and `ERR_MODULE_NOT_FOUND` during config load.
-- Fix pattern: run `npm install` (or equivalent) before build/deploy to ensure deps are materialized; then verify build locally before suggesting retry.
+- Stack: Vite + `@vitejs/plugin-react`; TypeScript config (`vite.config.ts`).
+- Build runtime: WebContainer, Node 18; `@rolldown/binding-wasm32-wasi` experimental WASI warnings expected.
+- Known failure mode: deps listed in `package.json` may be missing from `node_modules` → `[UNRESOLVED_IMPORT]` / `ERR_MODULE_NOT_FOUND`. Fix: run `npm install` before build/deploy.
+- Splash screen implemented as separate component + CSS file pair (not styled solely via Tailwind).
+- Files added: `src/components/SplashScreen.tsx`, `src/components/SplashScreen.css`.
+- Files modified: `src/App.tsx`, `index.html`.
+- Splash integrated before report page; build verified successfully.
 
 ## Open questions & assumptions
 
-- Assumes default Vite React template structure; no custom build scripts confirmed yet.
-- Product purpose, content, and design specifics not yet provided by user.
+- No separate login or dashboard page exists yet; after splash, users land directly on the report page.
+- Broader product scope beyond the report page not yet defined.
