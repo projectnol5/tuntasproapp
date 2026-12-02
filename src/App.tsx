@@ -1,8 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Wizard } from './components/wizard/Wizard';
+import { SplashScreen } from './components/SplashScreen';
 import { Toaster } from './components/ui/toaster';
 
+const SPLASH_SESSION_KEY = 'tuntas-pro-splash-seen';
+
+function shouldShowSplash(): boolean {
+  try {
+    return window.sessionStorage.getItem(SPLASH_SESSION_KEY) !== 'true';
+  } catch {
+    return true;
+  }
+}
 function App() {
+  const [showSplash, setShowSplash] = useState(shouldShowSplash);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     const stored = localStorage.getItem('tuntas-pro-dark');
     if (stored !== null) return stored === 'true';
@@ -29,10 +40,22 @@ function App() {
     return () => media.removeEventListener('change', handler);
   }, []);
 
+  const handleSplashComplete = () => {
+    try {
+      window.sessionStorage.setItem(SPLASH_SESSION_KEY, 'true');
+    } catch {
+      // Continue normally when session storage is unavailable.
+    }
+    setShowSplash(false);
+  };
+
   return (
     <>
-      <Wizard darkMode={darkMode} onToggleDark={() => setDarkMode((v) => !v)} />
-      <Toaster />
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      <div aria-hidden={showSplash}>
+        <Wizard darkMode={darkMode} onToggleDark={() => setDarkMode((v) => !v)} />
+        <Toaster />
+      </div>
     </>
   );
 }
